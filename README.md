@@ -4,7 +4,6 @@
 
 OpenWrt 插件版是一个可直接安装到 OpenWrt/Kwrt 的 LuCI 插件。它从 HomeProxy 逻辑派生，但改名为 HomeProxy Gateway，避免与原版 HomeProxy 的包名、UCI 配置、服务脚本、LuCI 菜单、nftables 链和资源目录冲突。
 
-当前轻量包版本：`1.0.60-1`。
 
 ### 作用
 

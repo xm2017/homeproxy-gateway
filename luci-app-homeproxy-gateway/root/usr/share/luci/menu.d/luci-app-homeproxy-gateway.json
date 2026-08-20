@@ -1,0 +1,45 @@
+{
+	"admin/services/homeproxy-gateway": {
+		"title": "HomeProxy Gateway",
+		"order": 10,
+		"action": {
+			"type": "firstchild"
+		},
+		"depends": {
+			"acl": [ "luci-app-homeproxy-gateway" ],
+			"uci": { "homeproxy_gateway": true }
+		}
+	},
+	"admin/services/homeproxy-gateway/client": {
+		"title": "Client Settings",
+		"order": 10,
+		"action": {
+			"type": "view",
+			"path": "homeproxy-gateway/client"
+		}
+	},
+	"admin/services/homeproxy-gateway/node": {
+		"title": "Node Settings",
+		"order": 15,
+		"action": {
+			"type": "view",
+			"path": "homeproxy-gateway/node"
+		}
+	},
+	"admin/services/homeproxy-gateway/server": {
+		"title": "Server Settings",
+		"order": 20,
+		"action": {
+			"type": "view",
+			"path": "homeproxy-gateway/server"
+		}
+	},
+	"admin/services/homeproxy-gateway/status": {
+		"title": "Service Status",
+		"order": 30,
+		"action": {
+			"type": "view",
+			"path": "homeproxy-gateway/status"
+		}
+	}
+}

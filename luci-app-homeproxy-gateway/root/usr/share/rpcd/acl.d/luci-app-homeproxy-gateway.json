@@ -1,0 +1,24 @@
+{
+	"luci-app-homeproxy-gateway": {
+		"description": "Grant access to homeproxy-gateway configuration",
+		"read": {
+			"file": {
+				"/etc/homeproxy-gateway/scripts/update_subscriptions.uc": [ "exec" ],
+				"/var/run/homeproxy-gateway/homeproxy-gateway.log": [ "read" ],
+				"/var/run/homeproxy-gateway/sing-box-c.log": [ "read" ],
+				"/var/run/homeproxy-gateway/sing-box-s.log": [ "read" ]
+			},
+			"ubus": {
+				"service": [ "list" ],
+				"luci.homeproxy_gateway": [ "*" ]
+			},
+			"uci": [ "homeproxy_gateway" ]
+		},
+		"write": {
+			"file": {
+				"/tmp/homeproxy_gateway_certificate.tmp": [ "write" ]
+			},
+			"uci": [ "homeproxy_gateway" ]
+		}
+	}
+}

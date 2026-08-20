@@ -1,0 +1,47 @@
+#!/bin/sh
+
+[ -f "/www/luci-static/resources/icons/loading.gif" ] && \
+	sed -i "s,/loading.svg,/loading.gif,g" "/www/luci-static/resources/view/homeproxy-gateway/status.js"
+
+mkdir -p /etc/homeproxy-gateway/resources
+if [ -d /usr/share/homeproxy-gateway/default-resources ]; then
+	for file in /usr/share/homeproxy-gateway/default-resources/*; do
+		[ -f "$file" ] || continue
+		target="/etc/homeproxy-gateway/resources/${file##*/}"
+		[ -e "$target" ] || cp -f "$file" "$target"
+	done
+fi
+
+[ -x /etc/homeproxy-gateway/scripts/apply_gateway_fixes.sh ] && \
+	/etc/homeproxy-gateway/scripts/apply_gateway_fixes.sh || true
+
+# The package is installed outside an OpenWrt buildroot, so init-script
+# registration is not performed automatically. Keep upgrades boot-safe too.
+[ -x /etc/init.d/homeproxy-gateway ] && /etc/init.d/homeproxy-gateway enable
+
+uci -q batch <<-EOF >"/dev/null"
+	delete firewall.homeproxy_gateway_pre
+
+	delete firewall.homeproxy_gateway_forward
+	set firewall.homeproxy_gateway_forward=include
+	set firewall.homeproxy_gateway_forward.type=nftables
+	set firewall.homeproxy_gateway_forward.path="/var/run/homeproxy-gateway/fw4_forward.nft"
+	set firewall.homeproxy_gateway_forward.position="chain-pre"
+	set firewall.homeproxy_gateway_forward.chain="forward"
+
+	delete firewall.homeproxy_gateway_input
+	set firewall.homeproxy_gateway_input=include
+	set firewall.homeproxy_gateway_input.type=nftables
+	set firewall.homeproxy_gateway_input.path="/var/run/homeproxy-gateway/fw4_input.nft"
+	set firewall.homeproxy_gateway_input.position="chain-pre"
+	set firewall.homeproxy_gateway_input.chain="input"
+
+	delete firewall.homeproxy_gateway_post
+	set firewall.homeproxy_gateway_post=include
+	set firewall.homeproxy_gateway_post.type=nftables
+	set firewall.homeproxy_gateway_post.path="/var/run/homeproxy-gateway/fw4_post.nft"
+	set firewall.homeproxy_gateway_post.position="table-post"
+	commit firewall
+EOF
+
+exit 0
